@@ -498,6 +498,10 @@ public class QLParser {
     }
     
     private LocalVariableDeclarationContext tryParseLocalVariableDeclaration() {
+        int startType = lt().getType();
+        if (!isPrimitiveType(startType) && !isVarIdToken(startType)) {
+            return null;
+        }
         int save = p;
         try {
             DeclTypeContext declType = parseDeclType(false);
@@ -845,6 +849,11 @@ public class QLParser {
         try {
             expect(LPAREN, "'('");
             skipNewlines();
+            int typeStart = lt().getType();
+            if (!isPrimitiveType(typeStart) && !isVarIdToken(typeStart)) {
+                p = save;
+                return false;
+            }
             parseDeclType();
             skipNewlines();
             if (!la(RPAREN)) {
