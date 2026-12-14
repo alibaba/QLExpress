@@ -274,6 +274,15 @@ public abstract class NumberMath {
         return BigDecimalMath.INSTANCE;
     }
     
+    /*
+     * Must stay aligned with the classes overriding bitwiseNegateImpl, otherwise an unsupported
+     * operand escapes as a raw UnsupportedOperationException instead of a QLRuntimeException.
+     */
+    public static boolean isBitwiseNegatable(Number number) {
+        NumberMath math = getMath(number);
+        return math == IntegerMath.INSTANCE || math == LongMath.INSTANCE || math == BigIntegerMath.INSTANCE;
+    }
+    
     //Subclasses implement according to the type promotion hierarchy rules
     protected abstract Number absImpl(Number number);
     

@@ -143,3 +143,17 @@ assert(-(~a) == 14); // -~0x0000000D = -0xFFFFFFF2 = 0x0000000E
 
 // bitwise exception
 assertErrorCode(()-> {~"8"}, "INVALID_UNARY_OPERAND")
+
+// bitwise negation of non-integral numbers must report an operand error, not leak the
+// UnsupportedOperationException thrown by the floating point and decimal math implementations
+assertErrorCode(()-> {~8.0}, "INVALID_UNARY_OPERAND")
+assertErrorCode(()-> {~8.0d}, "INVALID_UNARY_OPERAND")
+assertErrorCode(()-> {~8.0F}, "INVALID_UNARY_OPERAND")
+assertErrorCode(()-> {~(1 / 3)}, "INVALID_UNARY_OPERAND")
+assertErrorCode(()-> {~(0 - 0.5)}, "INVALID_UNARY_OPERAND")
+
+// integral operand types keep working after the supported set is made explicit
+assert(~(1L) == -2L);
+assert(~((short) 1) == -2);
+assert(~((byte) 1) == -2);
+assert(~123456789012345678901234567890 == -123456789012345678901234567891);
