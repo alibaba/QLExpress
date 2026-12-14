@@ -2273,7 +2273,8 @@ public class Express4RunnerTest {
         Set<String> result6 = express4Runner.getOutFunctions("IF(b == 0, 0, a / b)");
         assertArrayEquals(new String[] {"IF"}, result6.toArray());
         Set<String> result7 = express4Runner.getOutVarNames("IF(b == 0, 0, a / b)");
-        assertArrayEquals(new String[] {"a", "b"}, result7.toArray());
+        // getOutVarNames returns a Set whose iteration order is not specified, so compare as sets
+        assertEquals(new HashSet<>(Arrays.asList("a", "b")), result7);
         QLResult result8 = express4Runner.execute("IF(false, 0, IF(true, IF(true, IF(true, IF(true, 1, 0), 0), 0), 0))",
             context,
             QLOptions.DEFAULT_OPTIONS);
