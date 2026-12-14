@@ -22,7 +22,7 @@ public class BitwiseInvertOperator extends BaseUnaryOperator {
     @Override
     public Object execute(Value value, ErrorReporter errorReporter) {
         Object operand = value.get();
-        if (!(operand instanceof Number)) {
+        if (!(operand instanceof Number) || !NumberMath.isBitwiseNegatable((Number)operand)) {
             throw buildInvalidOperandTypeException(value, errorReporter);
         }
         
