@@ -1226,6 +1226,12 @@ public class Express4RunnerTest {
         Assert.assertEquals(Collections.emptySet(), express4Runner.getOutVarNames("a=1;a+=1"));
         Assert.assertEquals(Collections.singleton("a"), express4Runner.getOutVarNames("int a=a+1;"));
         Assert.assertEquals(Collections.emptySet(), express4Runner.getOutVarNames("int a=1;a=a+1"));
+        Assert.assertEquals(new HashSet<>(Arrays.asList("cart", "selection", "delta")),
+            express4Runner.getOutVarNames("cart.items[selection.index].price += delta"));
+        Assert.assertEquals(new HashSet<>(Arrays.asList("user", "value")),
+            express4Runner.getOutVarNames("lookup(user.id).name = value"));
+        Assert.assertEquals(Collections.singleton("selection"),
+            express4Runner.getOutVarNames("rows = [0]; rows[selection.index] = 1"));
         
         Set<String> outVarNamesWithSelector = express4Runner.getOutVarNames("${0} + ${1}");
         Set<String> expectSetWithSelector = new HashSet<>();
@@ -1523,6 +1529,12 @@ public class Express4RunnerTest {
         Assert.assertEquals(Collections.singletonList("a"),
             flatOutVarAttrs(express4Runner.getOutVarAttrs("int a=a+1;")));
         Assert.assertEquals(Collections.emptyList(), flatOutVarAttrs(express4Runner.getOutVarAttrs("int a=1;a=a+1")));
+        Assert.assertEquals(Arrays.asList("cart.items", "delta", "selection.index"),
+            flatOutVarAttrs(express4Runner.getOutVarAttrs("cart.items[selection.index].price += delta")));
+        Assert.assertEquals(Arrays.asList("user.id", "value"),
+            flatOutVarAttrs(express4Runner.getOutVarAttrs("lookup(user.id).name = value")));
+        Assert.assertEquals(Collections.singletonList("selection.index"),
+            flatOutVarAttrs(express4Runner.getOutVarAttrs("rows = [0]; rows[selection.index] = 1")));
         
         // Test function parameters should not be included in outVarAttrs
         Assert.assertEquals(Arrays.asList("x.prop", "y.value"),

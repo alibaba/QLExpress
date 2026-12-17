@@ -218,6 +218,8 @@ More script-dependency parsing tools:
 * `getOutFunctions` – parses all functions that must be defined externally
 * `getOutVarAttrs` – parses all variables (and the attributes they reference) that must be supplied from outside; an enhanced version of `getOutVarNames`
 
+For example, `cart.items[selection.index].price += delta` requires `cart`, `selection` and `delta`. The analysis includes variables used in indices and function arguments in the assignment target.
+
 === Parsing Assigned Variables in Scripts
 
 `getAssignVarNames` parses all variable names that are assigned (created or updated) in the script, excluding locally-scoped variables such as typed declarations and for-each loop variables.
