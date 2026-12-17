@@ -140,15 +140,11 @@ public class OutVarAttrsVisitor extends ScopeStackVisitor {
     
     @Override
     public Void visitLeftHandSide(QLParser.LeftHandSideContext ctx) {
-        List<QLParser.PathPartContext> pathPartContexts = ctx.pathPart();
         String leftVarName = ctx.varId().getText();
-        if (pathPartContexts.isEmpty()) {
-            getStack().add(leftVarName);
+        if (ctx.LPAREN() == null && !getStack().exist(leftVarName)) {
+            addAttrs(leftVarName, ctx.pathPart());
         }
-        else if (!getStack().exist(leftVarName)) {
-            addAttrs(leftVarName, pathPartContexts);
-        }
-        return null;
+        return super.visitLeftHandSide(ctx);
     }
     
     // exclude function call

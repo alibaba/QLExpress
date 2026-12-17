@@ -219,6 +219,8 @@ include::./src/test/java/com/alibaba/qlexpress4/Express4RunnerTest.java[tag=getO
 * `getOutFunctions`: 解析所有需要从外部定义的函数
 * `getOutVarAttrs`：解析所有需要从外部传入变量及其涉及的属性，`getOutVarNames` 的增强版本
 
+例如，脚本 `cart.items[selection.index].price += delta` 需要传入 `cart`、`selection` 和 `delta`。解析依赖时，赋值目标中下标和函数参数引用的变量也会计入。
+
 === 解析脚本赋值变量
 
 `getAssignVarNames` 可以解析脚本中所有被赋值（创建或更新）的变量名，不包括局部作用域内的变量（如带类型声明的变量和 for-each 循环变量）。
