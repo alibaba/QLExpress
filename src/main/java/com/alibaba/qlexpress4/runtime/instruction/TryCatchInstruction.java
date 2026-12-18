@@ -38,13 +38,18 @@ public class TryCatchInstruction extends QLInstruction {
     
     @Override
     public QResult execute(QContext qContext, QLOptions qlOptions) {
-        QResult tryCatchResult = tryCatchResult(qContext, qlOptions);
-        Value resultValue = tryCatchResult.getResult();
-        qContext.push(ValueUtils.toImmutable(resultValue));
-        
-        if (finalBody != null) {
-            callFinal(qContext, qlOptions);
+        // the finally block must also run when no catch clause handles the error
+        QResult tryCatchResult;
+        try {
+            tryCatchResult = tryCatchResult(qContext, qlOptions);
         }
+        finally {
+            if (finalBody != null) {
+                callFinal(qContext, qlOptions);
+            }
+        }
+        qContext.push(ValueUtils.toImmutable(tryCatchResult.getResult()));
+        
         if (shouldExitTryCatch(tryCatchResult)) {
             return tryCatchResult;
         }
