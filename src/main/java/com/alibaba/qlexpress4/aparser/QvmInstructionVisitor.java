@@ -406,7 +406,10 @@ public class QvmInstructionVisitor extends QLParserBaseVisitor<Void> {
     private QLambdaDefinition loopBodyVisitorDefinition(BlockStatementsContext bodyCtx, String scopeName,
         List<QLambdaDefinitionInner.Param> paramsType, ErrorReporter errorReporter) {
         if (bodyCtx == null) {
-            return QLambdaDefinitionEmpty.INSTANCE;
+            // a bare {} must still carry the timeout checkpoint, or while (true) {} ignores QLOptions.timeoutMillis;
+            // the iteration variable stays unbound because nothing in an empty body can read it
+            return new QLambdaDefinitionInner(scopeName, Collections.singletonList(
+                new CheckTimeOutInstruction(errorReporter)), Collections.emptyList(), 0);
         }
         QvmInstructionVisitor bodyVisitor =
             parseWithSubVisitor(bodyCtx, new GeneratorScope(scopeName, generatorScope), Context.MACRO);
