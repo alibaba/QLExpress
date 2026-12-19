@@ -835,26 +835,23 @@ b = 2
 return 1+1;
 ----
 
-因为分号可以省略，QLExpress4 对于换行的处理相比 3 或者 Java 语言更加严格。如果想要将单行表达式拆成多行，建议将操作符保留在当前行，而将右操作数换到下一行。
-
-以下多行表达式会报语法错误（反例）：
+默认情况下，换行可以结束一条语句。把二元操作符放在上一行末尾，解释器就会继续读取下一行。
 
 [source,java]
 ----
-// syntax error
-a
-+ b
+total = 10 +
+    2;
+return total;  // 12
 ----
 
-以下是正确的换行示例（正例）：
+如果把 `+` 放在下一行开头，`+ 2` 可以单独构成一条语句。脚本仍能通过语法检查，但 `total` 只被赋值为 `10`。
 
 [source,java]
 ----
-a +
-b
+total = 10
+    + 2;
+return total;  // 10
 ----
-
-其他的语法习惯保持和 Java 一致即可。
 
 === 表达式
 
@@ -1101,44 +1098,36 @@ include::./src/test/java/com/alibaba/qlexpress4/Express4RunnerTest.java[tag=poll
 
 === 严格换行模式
 
-由于 QLExpress4 支持分号可省略，解释器需要通过换行符来判断语句是否结束。因此，QLExpress4 对换行的要求比 QLExpress3 更加严格。
-
-下面的脚本在 QLExpress3 中是合法的，但在 QLExpress4 中不是：
+从 QLExpress3 迁移脚本时，即使 `check` 通过，也要用典型输入验证计算结果。QLExpress4 默认启用 `strictNewLines`。下面的脚本先将 `10` 赋给 `total`，再分别计算 `-3` 和 `+5`。最后一条语句返回 `5`，而 `total` 仍为 `10`。
 
 [source,java]
 ----
-// 在 QLExpress3 中合法的脚本，但在 QLExpress4 中不是
-商家应收=
-    价格
-   - 饭卡商家承担
-   + 平台补贴
+total = 10
+    - 3
+    + 5;
 ----
 
-在 QLExpress4 中，上述脚本会被解析为两个独立的语句：
-1. `商家应收 = 价格`
-2. `- 饭卡商家承担 + 平台补贴`（第二个语句会报语法错误）
-
-如果要在 QLExpress4 中实现同样的效果，需要将操作符放在行尾，而不是行首：
+保留默认模式时，将运算符移到上一行末尾即可得到 `12`。
 
 [source,java]
 ----
-// QLExpress4 中正确的写法
-商家应收=
-    价格 -
-    饭卡商家承担 +
-    平台补贴
+total = 10 -
+    3 +
+    5;
 ----
 
-这样解释器就知道当前行的表达式还未结束，会继续读取下一行。
+在默认模式下，还要注意以下三种写法。
 
-如果您需要兼容 QLExpress3 的换行特性，可以设置 `strictNewLines` 选项为 `false`：
+* 在括号内拆分表达式时，把 `&&`、`||`、`+` 等二元操作符放在换行前。
+* 拆分三元表达式时，把 `?` 放在条件所在行的末尾。
+* 在 `}` 和下一条独立语句或代码块之间换行或加分号，例如 `}; if (b) {`。
+
+如果需要原样运行这些旧脚本，可以单独创建一个设置了 `strictNewLines(false)` 的执行器。此选项对该执行器解析的整个脚本生效，所以需要显式分隔语句时应保留分号。
 
 [source,java]
 ----
-include::./src/test/java/com/alibaba/qlexpress4/Express4RunnerTest.java[tag=notStrictNewLinesTest]
+include::./src/test/java/com/alibaba/qlexpress4/Express4RunnerTest.java[tag=newlineMigrationTest]
 ----
-
-注意：非严格换行模式会让解释器忽略所有换行符，可能会影响代码的可读性和错误提示的准确性。建议仅在需要兼容旧代码时使用。
 
 === 获得 char 类型
 
