@@ -459,8 +459,36 @@ public class Express4RunnerTest {
     }
     
     @Test
+    public void newlineMigrationTest() {
+        // tag::newlineMigrationTest[]
+        Express4Runner strict = new Express4Runner(InitOptions.DEFAULT_OPTIONS);
+        Express4Runner legacy = new Express4Runner(InitOptions.builder().strictNewLines(false).build());
+        String script = "total = 10\n- 3\n+ 5;";
+        String readTotal = script + " return total;";
+        assertEquals(5, strict.execute(script, new HashMap<>(), QLOptions.DEFAULT_OPTIONS).getResult());
+        assertEquals(10, strict.execute(readTotal, new HashMap<>(), QLOptions.DEFAULT_OPTIONS).getResult());
+        assertEquals(12, legacy.execute(readTotal, new HashMap<>(), QLOptions.DEFAULT_OPTIONS).getResult());
+        // end::newlineMigrationTest[]
+
+        String continued = "total = 10 -\n3 +\n5; return total;";
+        assertEquals(12, strict.execute(continued, new HashMap<>(), QLOptions.DEFAULT_OPTIONS).getResult());
+    }
+
+    @Test
+    public void legacyNewlineSyntaxTest() {
+        Express4Runner strict = new Express4Runner(InitOptions.DEFAULT_OPTIONS);
+        Express4Runner legacy = new Express4Runner(InitOptions.builder().strictNewLines(false).build());
+        String[] scripts = {"return (true\n&& false);", "return (false\n|| true);", "return ('a'\n+ 'b');",
+            "return 2 > 0\n? 1 : 2;", "if (true) { x = 1; }if (true) { x = 2; }",
+            "{ x = 1; } { x = 2; }", "if (true) { x = 1; }x = 2;"};
+        for (String script : scripts) {
+            assertThrows(QLSyntaxException.class, () -> strict.check(script));
+            legacy.check(script);
+        }
+    }
+
+    @Test
     public void notStrictNewLinesTest() {
-        // tag::notStrictNewLinesTest[]
         Express4Runner express4Runner = new Express4Runner(InitOptions.builder().strictNewLines(false).build());
         String script = "商家应收=\n    价格\n   - 饭卡商家承担\n   + 平台补贴";
         Map<String, Object> context = new HashMap<>();
@@ -469,7 +497,6 @@ public class Express4RunnerTest {
         context.put("平台补贴", 5);
         QLResult result = express4Runner.execute(script, context, QLOptions.DEFAULT_OPTIONS);
         Assert.assertEquals(12, ((Number)result.getResult()).intValue());
-        // end::notStrictNewLinesTest[]
         
         QLResult result1 =
             express4Runner.execute("if (价格>5) {\n return 10;\n}\nreturn 100;", context, QLOptions.DEFAULT_OPTIONS);

@@ -834,26 +834,23 @@ b = 2
 return 1+1;
 ----
 
-Because semicolons can be omitted, QLExpress4's handling of line breaks is stricter compared to version 3 or Java language. If you want to split single-line expressions into multiple lines, it's recommended to keep operators on the current line and move the right operand to the next line.
-
-The following multi-line expression will report a syntax error (counterexample):
+By default, a newline can end a statement. Leave the binary operator at the end of the line to continue the expression on the next line.
 
 [source,java]
 ----
-// syntax error
-a
-+ b
+total = 10 +
+    2;
+return total;  // 12
 ----
 
-The following is a correct line break example (positive example):
+A leading `+` can start a separate expression. The following script passes the syntax check, but the assignment ends at `10`.
 
 [source,java]
 ----
-a +
-b
+total = 10
+    + 2;
+return total;  // 10
 ----
-
-Other syntax habits remain consistent with Java.
 
 === Expressions
 
@@ -1100,44 +1097,36 @@ For details, refer to the link:#semicolons[Semicolons] chapter.
 
 === Strict Newline Mode
 
-Since QLExpress4 supports omitting semicolons, the interpreter needs to use newlines to determine whether a statement has ended. Therefore, QLExpress4 has stricter requirements for newlines than QLExpress3.
-
-The following script is valid in QLExpress3 but not in QLExpress4:
+When migrating scripts from QLExpress3, run representative inputs and compare the results even if `check` accepts the script. QLExpress4 enables `strictNewLines` by default. The script below assigns `10` to `total`, then evaluates `-3` and `+5` as separate statements. The last expression returns `5` and `total` remains `10`.
 
 [source,java]
 ----
-// Valid in QLExpress3, but not in QLExpress4
-商家应收=
-    价格
-   - 饭卡商家承担
-   + 平台补贴
+total = 10
+    - 3
+    + 5;
 ----
 
-In QLExpress4, the above script will be parsed as two separate statements:
-1. `商家应收 = 价格`
-2. `- 饭卡商家承担 + 平台补贴` (the second statement will result in a syntax error)
-
-To achieve the same effect in QLExpress4, you need to place the operator at the end of the line rather than at the beginning:
+To get `12` with the default settings, place each operator before the line break.
 
 [source,java]
 ----
-// Correct way in QLExpress4
-商家应收=
-    价格 -
-    饭卡商家承担 +
-    平台补贴
+total = 10 -
+    3 +
+    5;
 ----
 
-This way, the interpreter knows that the current line's expression is not yet complete and will continue reading the next line.
+The default mode also checks where statements and expressions can continue.
 
-If you need to be compatible with QLExpress3's newline behavior, you can set the `strictNewLines` option to `false`:
+* Inside parentheses, put binary operators such as `&&`, `||` and `+` before the line break.
+* In a ternary expression, keep `?` on the same line as the condition.
+* Separate a closing `}` and the next independent statement or block with a newline or a semicolon, as in `}; if (b) {`.
+
+To run these legacy scripts unchanged, create a dedicated runner with `strictNewLines(false)`. The setting applies to the entire script, so keep semicolons where you need an explicit statement boundary.
 
 [source,java]
 ----
-include::./src/test/java/com/alibaba/qlexpress4/Express4RunnerTest.java[tag=notStrictNewLinesTest]
+include::./src/test/java/com/alibaba/qlexpress4/Express4RunnerTest.java[tag=newlineMigrationTest]
 ----
-
-Note: Non-strict newline mode causes the interpreter to ignore all newlines, which may affect code readability and the accuracy of error messages. It is recommended to use this only when you need to be compatible with legacy code.
 
 === Obtaining char Type
 
