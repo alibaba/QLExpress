@@ -206,7 +206,8 @@ public class MemberResolver {
         for (int i = 0; i < candidates.length; i++) {
             Class<?>[] candidate = candidates[i];
             int priority = resolvePriority(candidate, argTypes);
-            if (priority > bestPriority) {
+            if (priority > bestPriority || (priority == bestPriority && bestMatchIndex != null
+                && isMoreSpecific(candidate, candidates[bestMatchIndex]))) {
                 bestPriority = priority;
                 bestMatchIndex = i;
             }
@@ -214,6 +215,20 @@ public class MemberResolver {
         return bestMatchIndex;
     }
     
+    private static boolean isMoreSpecific(Class<?>[] candidate, Class<?>[] current) {
+        boolean narrower = false;
+        for (int i = 0; i < candidate.length; i++) {
+            if (candidate[i] == current[i]) {
+                continue;
+            }
+            if (!current[i].isAssignableFrom(candidate[i])) {
+                return false;
+            }
+            narrower = true;
+        }
+        return narrower;
+    }
+
     private static int resolveArgPriority(Class<?> paramType, Class<?> argType) {
         if (paramType == argType) {
             return MatchPriority.EQUAL.priority;

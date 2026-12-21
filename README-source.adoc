@@ -328,6 +328,8 @@ include::./src/test/java/com/alibaba/qlexpress4/Express4RunnerTest.java[tag=secu
 
 > 需要放开安全策略，不建议用于终端用户输入
 
+当构造器或方法的多个重载匹配优先级相同时，QLExpress 会优先选择参数类型更具体的重载。例如，传入 `ArrayList` 时，`Result(List)` 优先于 `Result(Object)`。
+
 假设应用中有如下的 Java 类(`com.alibaba.qlexpress4.QLImportTester`)：
 
 [source,java,indent=0]

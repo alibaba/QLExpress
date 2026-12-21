@@ -327,6 +327,8 @@ As for blacklist and open strategies, they're not recommended for external input
 
 > Requires relaxing security strategy, not recommended for end-user input
 
+When constructor or method overloads have the same match priority, QLExpress prefers the more specific parameter types. For example, passing an `ArrayList` selects `Result(List)` over `Result(Object)`.
+
 Assuming the application has the following Java class (`com.alibaba.qlexpress4.QLImportTester`):
 
 [source,java,indent=0]
