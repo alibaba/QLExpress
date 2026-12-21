@@ -5,6 +5,7 @@ import org.junit.Test;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Predicate;
 
 import static org.junit.Assert.*;
@@ -33,6 +34,22 @@ public class MemberResolverTest {
         }
     }
     
+    @Test
+    public void prefersListOverObjectInEitherOrder() {
+        Class<?>[] args = {ArrayList.class};
+        Class<?>[] broad = {Object.class};
+        Class<?>[] narrow = {List.class};
+        assertEquals(Integer.valueOf(1), MemberResolver.resolveBestMatch(new Class[][] {broad, narrow}, args));
+        assertEquals(Integer.valueOf(0), MemberResolver.resolveBestMatch(new Class[][] {narrow, broad}, args));
+    }
+
+    @Test
+    public void keepsFirstMatchWhenNeitherSignatureIsMoreSpecific() {
+        Class<?>[] args = {ArrayList.class, ArrayList.class};
+        Class<?>[][] candidates = {{Object.class, List.class}, {List.class, Object.class}};
+        assertEquals(Integer.valueOf(0), MemberResolver.resolveBestMatch(candidates, args));
+    }
+
     @Test
     public void resolveConstructorTest() {
         Constructor<?> constructor =
